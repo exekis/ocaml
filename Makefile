@@ -107,7 +107,8 @@ parsing_SOURCES = $(addprefix parsing/, \
   ast_mapper.mli ast_mapper.ml \
   attr_helper.mli attr_helper.ml \
   ast_invariants.mli ast_invariants.ml \
-  depend.mli depend.ml)
+  depend.mli depend.ml \
+  programmable_patterns.mli programmable_patterns.ml)
 
 typing_SOURCES = \
   typing/annot.mli \
