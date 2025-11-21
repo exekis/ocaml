@@ -68,6 +68,8 @@ type mapper = {
   open_description: mapper -> open_description -> open_description;
   package_type: mapper -> package_type -> package_type;
   pat: mapper -> pattern -> pattern;
+  pattern_binding: mapper -> pattern_binding -> pattern_binding;
+  pattern_description: mapper -> pattern_description -> pattern_description;
   payload: mapper -> payload -> payload;
   signature: mapper -> signature -> signature;
   signature_item: mapper -> signature_item -> signature_item;
@@ -364,6 +366,7 @@ module MT = struct
     | Psig_class l -> class_ ~loc (List.map (sub.class_description sub) l)
     | Psig_class_type l ->
         class_type ~loc (List.map (sub.class_type_declaration sub) l)
+    | Psig_pattern l -> pattern ~loc (List.map (sub.pattern_description sub) l)
     | Psig_extension (x, attrs) ->
         let attrs = sub.attributes sub attrs in
         extension ~loc ~attrs (sub.extension sub x)
@@ -414,6 +417,7 @@ module M = struct
     | Pstr_class l -> class_ ~loc (List.map (sub.class_declaration sub) l)
     | Pstr_class_type l ->
         class_type ~loc (List.map (sub.class_type_declaration sub) l)
+    | Pstr_pattern l -> pattern ~loc (List.map (sub.pattern_binding sub) l)
     | Pstr_include x -> include_ ~loc (sub.include_declaration sub x)
     | Pstr_extension (x, attrs) ->
         let attrs = sub.attributes sub attrs in
@@ -699,6 +703,24 @@ let default_mapper =
       );
 
     pat = P.map;
+    pattern_binding =
+      (fun this {ppb_name; ppb_args; ppb_body; ppb_attributes; ppb_loc} ->
+         Pb.mk
+           (map_loc this ppb_name)
+           (List.map (map_loc this) ppb_args)
+           (this.expr this ppb_body)
+           ~attrs:(this.attributes this ppb_attributes)
+           ~loc:(this.location this ppb_loc)
+      );
+
+    pattern_description =
+      (fun this {ppd_name; ppd_type; ppd_attributes; ppd_loc} ->
+         Pd.mk
+           (map_loc this ppd_name)
+           (this.typ this ppd_type)
+           ~attrs:(this.attributes this ppd_attributes)
+           ~loc:(this.location this ppd_loc)
+      );
     expr = E.map;
     binding_op = E.map_binding_op;
 

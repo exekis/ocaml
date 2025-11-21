@@ -541,6 +541,14 @@ and value_description =
             when {{!value_description.pval_prim}[pval_prim]} is [["s1";..."sn"]]
 *)
 
+and pattern_description =
+    {
+     ppd_name: string loc;
+     ppd_type: core_type;
+     ppd_attributes: attributes;
+     ppd_loc: Location.t;
+    }
+
 (** {2 Type declarations} *)
 
 and type_declaration =
@@ -920,6 +928,8 @@ and signature_item_desc =
       (** - [val x: T]
             - [external x: T = "s1" ... "sn"]
          *)
+  | Psig_pattern of pattern_description list
+      (** [pattern P : T] *)
   | Psig_type of rec_flag * type_declaration list
       (** [type t1 = ... and ... and tn  = ...] *)
   | Psig_typesubst of type_declaration list
@@ -1070,6 +1080,8 @@ and structure_item_desc =
   | Pstr_primitive of value_description
       (** - [val x: T]
             - [external x: T = "s1" ... "sn" ]*)
+  | Pstr_pattern of pattern_binding list
+      (** [pattern P = ...] *)
   | Pstr_type of rec_flag * type_declaration list
       (** [type t1 = ... and ... and tn = ...] *)
   | Pstr_typext of type_extension  (** [type t1 += ...] *)
@@ -1113,6 +1125,15 @@ and value_binding =
     pvb_attributes: attributes;
     pvb_loc: Location.t;
   }(** [let pat : type_constraint = exp] *)
+
+and pattern_binding =
+  {
+    ppb_name: string loc;
+    ppb_args: string loc list;
+    ppb_body: expression;
+    ppb_attributes: attributes;
+    ppb_loc: Location.t;
+  }
 
 and module_binding =
     {

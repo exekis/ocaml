@@ -741,6 +741,7 @@ and transl_structure ~scopes loc fields cc rootpath final_env = function
           end
       | Tstr_modtype _
       | Tstr_class_type _
+      | Tstr_pattern _
       | Tstr_attribute _ ->
           transl_structure ~scopes loc fields cc rootpath final_env rem
 
@@ -851,6 +852,7 @@ let rec defined_idents = function
     | Tstr_class_type _ -> defined_idents rem
     | Tstr_include incl ->
       bound_value_identifiers incl.incl_type @ defined_idents rem
+    | Tstr_pattern _ -> defined_idents rem
     | Tstr_attribute _ -> defined_idents rem
 
 (* second level idents (module M = struct ... let id = ... end),
@@ -889,6 +891,7 @@ let rec more_idents = function
            Tmod_constraint ({mod_desc = Tmod_structure str}, _, _, _)}} ->
         all_idents str.str_items @ more_idents rem
     | Tstr_module _ -> more_idents rem
+    | Tstr_pattern _ -> more_idents rem
     | Tstr_attribute _ -> more_idents rem
 
 and all_idents = function
@@ -944,6 +947,7 @@ and all_idents = function
     | Tstr_module {mb_id = Some id;mb_presence=Mp_present} ->
         id :: all_idents rem
     | Tstr_module ({mb_id = None} | {mb_presence=Mp_absent}) -> all_idents rem
+    | Tstr_pattern _ -> all_idents rem
     | Tstr_attribute _ -> all_idents rem
 
 
@@ -1255,6 +1259,7 @@ let transl_store_structure ~scopes glob map prims aliases str =
           end
         | Tstr_modtype _
         | Tstr_class_type _
+        | Tstr_pattern _
         | Tstr_attribute _ ->
             transl_store ~scopes rootpath subst cont rem
 
@@ -1552,6 +1557,7 @@ let transl_toplevel_item ~scopes item =
   | Tstr_modtype _
   | Tstr_type _
   | Tstr_class_type _
+  | Tstr_pattern _
   | Tstr_attribute _ ->
       lambda_unit
 

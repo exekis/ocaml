@@ -439,6 +439,9 @@ and add_sig_item (bv, m) item =
   | Psig_extension (e, _) ->
       handle_extension e;
       (bv, m)
+  | Psig_pattern l ->
+      List.iter (fun {ppd_type; _} -> add_type bv ppd_type) l;
+      (bv, m)
 
 and open_description bv od =
   let Node(s, m) = add_module_alias bv od.popen_expr in
@@ -582,6 +585,9 @@ and add_struct_item (bv, m) item : _ String.Map.t * _ String.Map.t =
   | Pstr_attribute _ -> (bv, m)
   | Pstr_extension (e, _) ->
       handle_extension e;
+      (bv, m)
+  | Pstr_pattern l ->
+      List.iter (fun {ppb_body; _} -> add_expr bv ppb_body) l;
       (bv, m)
 
 and add_use_file bv top_phrs =

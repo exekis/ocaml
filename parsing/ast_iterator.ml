@@ -58,6 +58,8 @@ type iterator = {
   open_description: iterator -> open_description -> unit;
   package_type: iterator -> package_type -> unit;
   pat: iterator -> pattern -> unit;
+  pattern_binding: iterator -> pattern_binding -> unit;
+  pattern_description: iterator -> pattern_description -> unit;
   payload: iterator -> payload -> unit;
   signature: iterator -> signature -> unit;
   signature_item: iterator -> signature_item -> unit;
@@ -304,6 +306,7 @@ module MT = struct
     sub.location sub loc;
     match desc with
     | Psig_value vd -> sub.value_description sub vd
+    | Psig_pattern l -> List.iter (sub.pattern_description sub) l
     | Psig_type (_, l)
     | Psig_typesubst l ->
       List.iter (sub.type_declaration sub) l
@@ -354,6 +357,7 @@ module M = struct
     | Pstr_eval (x, attrs) ->
         sub.attributes sub attrs; sub.expr sub x
     | Pstr_value (_r, vbs) -> List.iter (sub.value_binding sub) vbs
+    | Pstr_pattern l -> List.iter (sub.pattern_binding sub) l
     | Pstr_primitive vd -> sub.value_description sub vd
     | Pstr_type (_rf, l) -> List.iter (sub.type_declaration sub) l
     | Pstr_typext te -> sub.type_extension sub te
@@ -625,6 +629,22 @@ let default_iterator =
       );
 
     pat = P.iter;
+    pattern_binding =
+      (fun this {ppb_name; ppb_args; ppb_body; ppb_attributes; ppb_loc} ->
+         iter_loc this ppb_name;
+         List.iter (iter_loc this) ppb_args;
+         this.expr this ppb_body;
+         this.location this ppb_loc;
+         this.attributes this ppb_attributes
+      );
+
+    pattern_description =
+      (fun this {ppd_name; ppd_type; ppd_attributes; ppd_loc} ->
+         iter_loc this ppd_name;
+         this.typ this ppd_type;
+         this.location this ppd_loc;
+         this.attributes this ppd_attributes
+      );
     expr = E.iter;
     binding_op = E.iter_binding_op;
 

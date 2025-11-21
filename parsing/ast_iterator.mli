@@ -61,6 +61,8 @@ type iterator = {
   open_description: iterator -> open_description -> unit;
   package_type: iterator -> package_type -> unit;
   pat: iterator -> pattern -> unit;
+  pattern_binding: iterator -> pattern_binding -> unit;
+  pattern_description: iterator -> pattern_description -> unit;
   payload: iterator -> payload -> unit;
   signature: iterator -> signature -> unit;
   signature_item: iterator -> signature_item -> unit;

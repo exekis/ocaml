@@ -1,4 +1,4 @@
-(** Programmable patterns pass: rewrites pattern ... with ... syntax
+(** Programmable patterns pass: rewrites pattern ... via ... syntax
     before typing *)
 
 val rewrite_structure : Parsetree.structure -> Parsetree.structure

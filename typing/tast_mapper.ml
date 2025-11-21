@@ -187,6 +187,15 @@ let structure_item sub {str_loc; str_desc; str_env} =
         Tstr_include (include_infos sub (sub.module_expr sub) incl)
     | Tstr_open od -> Tstr_open (sub.open_declaration sub od)
     | Tstr_attribute attr -> Tstr_attribute (sub.attribute sub attr)
+    | Tstr_pattern l ->
+        Tstr_pattern (List.map (fun {ppb_name; ppb_args; ppb_body; ppb_attributes; ppb_loc} ->
+          let ppb_loc = sub.location sub ppb_loc in
+          let ppb_name = map_loc sub ppb_name in
+          let ppb_args = List.map (map_loc sub) ppb_args in
+          let ppb_body = sub.expr sub ppb_body in
+          let ppb_attributes = sub.attributes sub ppb_attributes in
+          {ppb_name; ppb_args; ppb_body; ppb_attributes; ppb_loc}
+        ) l)
   in
   {str_desc; str_env; str_loc}
 
@@ -570,6 +579,14 @@ let signature_item sub x =
           (List.map (sub.class_type_declaration sub) list)
     | Tsig_open od -> Tsig_open (sub.open_description sub od)
     | Tsig_attribute attr -> Tsig_attribute (sub.attribute sub attr)
+    | Tsig_pattern l ->
+        Tsig_pattern (List.map (fun {ppd_name; ppd_type; ppd_attributes; ppd_loc} ->
+          let ppd_loc = sub.location sub ppd_loc in
+          let ppd_name = map_loc sub ppd_name in
+          let ppd_type = sub.typ sub ppd_type in
+          let ppd_attributes = sub.attributes sub ppd_attributes in
+          {ppd_name; ppd_type; ppd_attributes; ppd_loc}
+        ) l)
   in
   {sig_loc; sig_desc; sig_env}
 

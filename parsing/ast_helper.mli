@@ -309,6 +309,7 @@ module Sig:
     val class_type: ?loc:loc -> class_type_declaration list -> signature_item
     val extension: ?loc:loc -> ?attrs:attrs -> extension -> signature_item
     val attribute: ?loc:loc -> attribute -> signature_item
+    val pattern: ?loc:loc -> pattern_description list -> signature_item
     val text: text -> signature_item list
   end
 
@@ -332,6 +333,7 @@ module Str:
     val include_: ?loc:loc -> include_declaration -> structure_item
     val extension: ?loc:loc -> ?attrs:attrs -> extension -> structure_item
     val attribute: ?loc:loc -> attribute -> structure_item
+    val pattern: ?loc:loc -> pattern_binding list -> structure_item
     val text: text -> structure_item list
   end
 
@@ -374,6 +376,20 @@ module Opn:
 module Incl:
   sig
     val mk: ?loc: loc -> ?attrs:attrs -> ?docs:docs -> 'a -> 'a include_infos
+  end
+
+(** Pattern bindings *)
+module Pb:
+  sig
+    val mk: ?loc: loc -> ?attrs:attrs -> ?docs:docs -> ?text:text ->
+      str -> str list -> expression -> pattern_binding
+  end
+
+(** Pattern descriptions *)
+module Pd:
+  sig
+    val mk: ?loc: loc -> ?attrs:attrs -> ?docs:docs -> ?text:text ->
+      str -> core_type -> pattern_description
   end
 
 (** Value bindings *)
@@ -487,6 +503,8 @@ module Cstr:
   sig
     val mk: pattern -> class_field list -> class_structure
   end
+
+
 
 (** Row fields *)
 module Rf:

@@ -802,6 +802,7 @@ let mk_directive ~loc name arg =
 %token <string> OPTLABEL      "?label:" (* just an example *)
 %token OR                     "or"
 /* %token PARSER              "parser" */
+%token PATTERN                "pattern"
 %token PERCENT                "%"
 %token PLUS                   "+"
 %token PLUSDOT                "+."
@@ -1510,6 +1511,61 @@ structure:
 ;
 
 (* A structure item. *)
+
+pattern_parameters:
+    /* empty */
+      { [] }
+  | id = mkrhs(LIDENT) rest = pattern_parameters
+      { id :: rest }
+;
+
+pattern_binding:
+  PATTERN
+  attrs1 = attributes
+  name = mkrhs(LIDENT)
+  args = pattern_parameters
+  EQUAL
+  body = seq_expr
+  attrs2 = post_item_attributes
+  {
+    let attrs = attrs1 @ attrs2 in
+    let loc = make_loc $sloc in
+    {
+      ppb_name = name;
+      ppb_args = args;
+      ppb_body = body;
+      ppb_attributes = attrs;
+      ppb_loc = loc;
+    }
+  }
+;
+
+and_pattern_binding:
+  AND
+  attrs1 = attributes
+  name = mkrhs(LIDENT)
+  args = pattern_parameters
+  EQUAL
+  body = seq_expr
+  attrs2 = post_item_attributes
+  {
+    let attrs = attrs1 @ attrs2 in
+    let loc = make_loc $sloc in
+    {
+      ppb_name = name;
+      ppb_args = args;
+      ppb_body = body;
+      ppb_attributes = attrs;
+      ppb_loc = loc;
+    }
+  }
+;
+
+pattern_bindings:
+  xlist(pattern_binding, and_pattern_binding)
+    { $1 }
+;
+
 structure_item:
     let_bindings(ext)
       { val_of_let_bindings ~loc:$sloc $1 }
@@ -1545,6 +1601,8 @@ structure_item:
         { let (ext, l) = $1 in (Pstr_class_type l, ext) }
     | include_statement(module_expr)
         { pstr_include $1 }
+    | pattern_bindings
+        { Pstr_pattern $1 }
     )
     { $1 }
 ;
@@ -1753,6 +1811,50 @@ signature:
 ;
 
 (* A signature item. *)
+
+pattern_description:
+  PATTERN
+  attrs1 = attributes
+  name = mkrhs(LIDENT)
+  COLON
+  ty = core_type
+  attrs2 = post_item_attributes
+  {
+    let attrs = attrs1 @ attrs2 in
+    let loc = make_loc $sloc in
+    {
+      ppd_name = name;
+      ppd_type = ty;
+      ppd_attributes = attrs;
+      ppd_loc = loc;
+    }
+  }
+;
+
+and_pattern_description:
+  AND
+  attrs1 = attributes
+  name = mkrhs(LIDENT)
+  COLON
+  ty = core_type
+  attrs2 = post_item_attributes
+  {
+    let attrs = attrs1 @ attrs2 in
+    let loc = make_loc $sloc in
+    {
+      ppd_name = name;
+      ppd_type = ty;
+      ppd_attributes = attrs;
+      ppd_loc = loc;
+    }
+  }
+;
+
+pattern_descriptions:
+  xlist(pattern_description, and_pattern_description)
+    { $1 }
+;
+
 signature_item:
   | item_extension post_item_attributes
       { let docs = symbol_docs $sloc in
@@ -1795,6 +1897,8 @@ signature_item:
         { let (ext, l) = $1 in (Psig_class l, ext) }
     | class_type_declarations
         { let (ext, l) = $1 in (Psig_class_type l, ext) }
+    | pattern_descriptions
+        { Psig_pattern $1 }
     )
     { $1 }
 

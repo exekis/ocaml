@@ -296,6 +296,7 @@ module Sig = struct
   let class_type ?loc a = mk ?loc (Psig_class_type a)
   let extension ?loc ?(attrs = []) a = mk ?loc (Psig_extension (a, attrs))
   let attribute ?loc a = mk ?loc (Psig_attribute a)
+  let pattern ?loc a = mk ?loc (Psig_pattern a)
   let text txt =
     let f_txt = List.filter (fun ds -> docstring_body ds <> "") txt in
     List.map
@@ -321,6 +322,7 @@ module Str = struct
   let include_ ?loc a = mk ?loc (Pstr_include a)
   let extension ?loc ?(attrs = []) a = mk ?loc (Pstr_extension (a, attrs))
   let attribute ?loc a = mk ?loc (Pstr_attribute a)
+  let pattern ?loc a = mk ?loc (Pstr_pattern a)
   let text txt =
     let f_txt = List.filter (fun ds -> docstring_body ds <> "") txt in
     List.map
@@ -496,6 +498,31 @@ module Incl = struct
      pincl_attributes = add_docs_attrs docs attrs;
     }
 
+end
+
+module Pb = struct
+  let mk ?(loc = !default_loc) ?(attrs = []) ?(docs = empty_docs)
+         ?(text = []) name args body =
+    {
+     ppb_name = name;
+     ppb_args = args;
+     ppb_body = body;
+     ppb_attributes =
+       add_text_attrs text (add_docs_attrs docs attrs);
+     ppb_loc = loc;
+    }
+end
+
+module Pd = struct
+  let mk ?(loc = !default_loc) ?(attrs = []) ?(docs = empty_docs)
+         ?(text = []) name typ =
+    {
+     ppd_name = name;
+     ppd_type = typ;
+     ppd_attributes =
+       add_text_attrs text (add_docs_attrs docs attrs);
+     ppd_loc = loc;
+    }
 end
 
 module Vb = struct

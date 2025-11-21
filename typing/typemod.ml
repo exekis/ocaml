@@ -1759,6 +1759,19 @@ and transl_signature env sg =
             mksig (Tsig_attribute x) env loc :: trem, rem, final_env
         | Psig_extension (ext, _attrs) ->
             raise (Error_forward (Builtin_attributes.error_of_extension ext))
+        | Psig_pattern l ->
+            let l =
+              List.map
+                (fun ({ppd_name; ppd_type; ppd_attributes; ppd_loc}
+                        : Parsetree.pattern_description) ->
+                  let ppd_type =
+                    Typetexp.transl_simple_type env ~closed:true ppd_type
+                  in
+                  {ppd_name; ppd_type; ppd_attributes; ppd_loc}
+                ) l
+            in
+            let (trem, rem, final_env) = transl_sig env srem in
+            mksig (Tsig_pattern l) env loc :: trem, rem, final_env
   in
   let previous_saved_types = Cmt_format.get_saved_types () in
   Builtin_attributes.warning_scope []
@@ -2930,6 +2943,16 @@ and type_structure ?(toplevel = false) ~funct_body anchor env sstr =
     | Pstr_attribute x ->
         Builtin_attributes.warning_attribute x;
         Tstr_attribute x, [], shape_map, env
+    | Pstr_pattern l ->
+        let l =
+          List.map
+            (fun ({ppb_name; ppb_args; ppb_body; ppb_attributes; ppb_loc}
+                    : Parsetree.pattern_binding) ->
+              let ppb_body = Typecore.type_expression env ppb_body in
+              {ppb_name; ppb_args; ppb_body; ppb_attributes; ppb_loc}
+            ) l
+        in
+        Tstr_pattern l, [], shape_map, env
   in
   let rec type_struct env shape_map sstr =
     match sstr with

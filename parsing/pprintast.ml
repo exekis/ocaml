@@ -1327,6 +1327,19 @@ and module_type1 ctxt f x =
 
 and signature ctxt f x =  list ~sep:"@\n" (signature_item ctxt) f x
 
+and pattern_binding ctxt f {ppb_name; ppb_args; ppb_body; ppb_attributes; _} =
+  pp f "@[<2>pattern %a%a =@;%a@]%a"
+    ident_of_name ppb_name.txt
+    (list (fun f s -> pp f "@ %s" s.txt)) ppb_args
+    (expression ctxt) ppb_body
+    (item_attributes ctxt) ppb_attributes
+
+and pattern_description ctxt f {ppd_name; ppd_type; ppd_attributes; _} =
+  pp f "@[<2>pattern %a :@;%a@]%a"
+    ident_of_name ppd_name.txt
+    (core_type ctxt) ppd_type
+    (item_attributes ctxt) ppd_attributes
+
 and signature_item ctxt f x : unit =
   match x.psig_desc with
   | Psig_type (rf, l) ->
@@ -1427,6 +1440,8 @@ and signature_item ctxt f x : unit =
   | Psig_extension(e, a) ->
       item_extension ctxt f e;
       item_attributes ctxt f a
+  | Psig_pattern l ->
+      list (pattern_description ctxt) f l
 
 and module_expr ctxt f x =
   if x.pmod_attributes <> [] then
@@ -1671,6 +1686,8 @@ and structure_item ctxt f x =
   | Pstr_extension(e, a) ->
       item_extension ctxt f e;
       item_attributes ctxt f a
+  | Pstr_pattern l ->
+      list (pattern_binding ctxt) f l
 
 and type_param ctxt f (ct, (a,b)) =
   pp f "%s%s%a" (type_variance a) (type_injectivity b) (core_type ctxt) ct

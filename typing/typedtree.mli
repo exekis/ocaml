@@ -504,6 +504,7 @@ and structure_item_desc =
   | Tstr_class_type of (Ident.t * string loc * class_type_declaration) list
   | Tstr_include of include_declaration
   | Tstr_attribute of attribute
+  | Tstr_pattern of pattern_binding list
 
 and module_binding =
     {
@@ -523,6 +524,23 @@ and value_binding =
     vb_rec_kind: Value_rec_types.recursive_binding_kind;
     vb_attributes: attributes;
     vb_loc: Location.t;
+  }
+
+and pattern_binding =
+  {
+    ppb_name: string Location.loc;
+    ppb_args: string Location.loc list;
+    ppb_body: expression;
+    ppb_attributes: attributes;
+    ppb_loc: Location.t;
+  }
+
+and pattern_description =
+  {
+    ppd_name: string Location.loc;
+    ppd_type: core_type;
+    ppd_attributes: attributes;
+    ppd_loc: Location.t;
   }
 
 and module_coercion =
@@ -596,6 +614,7 @@ and signature_item_desc =
   | Tsig_class of class_description list
   | Tsig_class_type of class_type_declaration list
   | Tsig_attribute of attribute
+  | Tsig_pattern of pattern_description list
 
 and module_declaration =
     {

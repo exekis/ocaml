@@ -737,6 +737,9 @@ and signature_item i ppf x =
   | Psig_value vd ->
       line i ppf "Psig_value\n";
       value_description i ppf vd;
+  | Psig_pattern l ->
+      line i ppf "Psig_pattern\n";
+      list i pattern_description ppf l;
   | Psig_type (rf, l) ->
       line i ppf "Psig_type %a\n" fmt_rec_flag rf;
       list i type_declaration ppf l;
@@ -869,6 +872,9 @@ and structure_item i ppf x =
   | Pstr_primitive vd ->
       line i ppf "Pstr_primitive\n";
       value_description i ppf vd;
+  | Pstr_pattern l ->
+      line i ppf "Pstr_pattern\n";
+      list i pattern_binding ppf l;
   | Pstr_type (rf, l) ->
       line i ppf "Pstr_type %a\n" fmt_rec_flag rf;
       list i type_declaration ppf l;
@@ -956,6 +962,19 @@ and case i ppf {pc_lhs; pc_guard; pc_rhs} =
   | Some g -> line (i+1) ppf "<when>\n"; expression (i + 2) ppf g
   end;
   expression (i+1) ppf pc_rhs;
+
+and pattern_binding i ppf x =
+  line i ppf "<pattern_binding>\n";
+  attributes (i+1) ppf x.ppb_attributes;
+  line (i+1) ppf "%a\n" fmt_string_loc x.ppb_name;
+  list (i+1) (fun _ ppf s -> fmt_string_loc ppf s) ppf x.ppb_args;
+  expression (i+1) ppf x.ppb_body
+
+and pattern_description i ppf x =
+  line i ppf "<pattern_description>\n";
+  attributes (i+1) ppf x.ppd_attributes;
+  line (i+1) ppf "%a\n" fmt_string_loc x.ppd_name;
+  core_type (i+1) ppf x.ppd_type
 
 and value_binding i ppf x =
   line i ppf "<def>\n";

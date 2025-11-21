@@ -1125,7 +1125,8 @@ and structure_item : Typedtree.structure_item -> bind_judg =
         (Env.remove ext.ext_id env)
     | Tstr_modtype _
     | Tstr_class_type _
-    | Tstr_attribute _ ->
+    | Tstr_attribute _
+    | Tstr_pattern _ ->
       env
     | Tstr_open od ->
       open_declaration od m env

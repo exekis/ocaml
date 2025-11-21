@@ -154,6 +154,21 @@ let open_declaration sub od =
     ~override:od.open_override
     (sub.module_expr sub od.open_expr)
 
+let pattern_binding sub {ppb_name; ppb_args; ppb_body; ppb_attributes; ppb_loc} =
+  let loc = sub.location sub ppb_loc in
+  let attrs = sub.attributes sub ppb_attributes in
+  let name = map_loc sub ppb_name in
+  let args = List.map (map_loc sub) ppb_args in
+  let body = sub.expr sub ppb_body in
+  Pb.mk ~loc ~attrs name args body
+
+let pattern_description sub {ppd_name; ppd_type; ppd_attributes; ppd_loc} =
+  let loc = sub.location sub ppd_loc in
+  let attrs = sub.attributes sub ppd_attributes in
+  let name = map_loc sub ppd_name in
+  let typ = sub.typ sub ppd_type in
+  Pd.mk ~loc ~attrs name typ
+
 let structure_item sub item =
   let loc = sub.location sub item.str_loc in
   let desc =
@@ -191,6 +206,8 @@ let structure_item sub item =
         Pstr_include (sub.include_declaration sub incl)
     | Tstr_attribute x ->
         Pstr_attribute x
+    | Tstr_pattern l ->
+        Pstr_pattern (List.map (pattern_binding sub) l)
   in
   Str.mk ~loc desc
 
@@ -638,6 +655,8 @@ let signature_item sub item =
         Psig_class_type (List.map (sub.class_type_declaration sub) list)
     | Tsig_attribute x ->
         Psig_attribute x
+    | Tsig_pattern l ->
+        Psig_pattern (List.map (pattern_description sub) l)
   in
   Sig.mk ~loc desc
 

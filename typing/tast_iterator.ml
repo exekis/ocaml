@@ -163,6 +163,14 @@ let structure_item sub {str_loc; str_desc; str_env; _} =
   | Tstr_include incl -> include_infos sub (sub.module_expr sub) incl
   | Tstr_open od -> sub.open_declaration sub od
   | Tstr_attribute attr -> sub.attribute sub attr
+  | Tstr_pattern l ->
+      List.iter (fun {ppb_name; ppb_args; ppb_body; ppb_attributes; ppb_loc} ->
+        sub.location sub ppb_loc;
+        sub.attributes sub ppb_attributes;
+        iter_loc sub ppb_name;
+        List.iter (iter_loc sub) ppb_args;
+        sub.expr sub ppb_body
+      ) l
 
 let value_description sub x =
   sub.item_declaration sub (Value x);
@@ -433,6 +441,13 @@ let signature_item sub {sig_loc; sig_desc; sig_env; _} =
   | Tsig_class_type list -> List.iter (sub.class_type_declaration sub) list
   | Tsig_open od -> sub.open_description sub od
   | Tsig_attribute _ -> ()
+  | Tsig_pattern l ->
+      List.iter (fun {ppd_name; ppd_type; ppd_attributes; ppd_loc} ->
+        sub.location sub ppd_loc;
+        sub.attributes sub ppd_attributes;
+        iter_loc sub ppd_name;
+        sub.typ sub ppd_type
+      ) l
 
 let class_description sub x =
   sub.item_declaration sub (Class_type x);

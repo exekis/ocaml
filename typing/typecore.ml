@@ -3163,6 +3163,8 @@ and is_nonexpansive_mod mexp =
                 te.tyext_constructors
           | Tstr_class _ -> false (* could be more precise *)
           | Tstr_attribute _ -> true
+          | Tstr_pattern l ->
+              List.for_all (fun {ppb_body; _} -> is_nonexpansive ppb_body) l
         )
         str.str_items
   | Tmod_apply _ | Tmod_apply_unit _ -> false

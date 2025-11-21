@@ -94,6 +94,8 @@ type mapper = {
   open_description: mapper -> open_description -> open_description;
   package_type: mapper -> package_type -> package_type;
   pat: mapper -> pattern -> pattern;
+  pattern_binding: mapper -> pattern_binding -> pattern_binding;
+  pattern_description: mapper -> pattern_description -> pattern_description;
   payload: mapper -> payload -> payload;
   signature: mapper -> signature -> signature;
   signature_item: mapper -> signature_item -> signature_item;

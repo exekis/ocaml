@@ -761,6 +761,19 @@ and module_type i ppf x =
 
 and signature i ppf x = list i signature_item ppf x.sig_items
 
+and pattern_binding i ppf {ppb_name; ppb_args; ppb_body; ppb_attributes; _} =
+  line i ppf "<pattern_binding>\n";
+  attributes (i+1) ppf ppb_attributes;
+  line (i+1) ppf "\"%s\"\n" ppb_name.txt;
+  list (i+1) (fun _ ppf s -> Format.fprintf ppf "\"%s\"" s.txt) ppf ppb_args;
+  expression (i+1) ppf ppb_body
+
+and pattern_description i ppf {ppd_name; ppd_type; ppd_attributes; _} =
+  line i ppf "<pattern_description>\n";
+  attributes (i+1) ppf ppd_attributes;
+  line (i+1) ppf "\"%s\"\n" ppd_name.txt;
+  core_type (i+1) ppf ppd_type
+
 and signature_item i ppf x =
   line i ppf "signature_item %a\n" fmt_location x.sig_loc;
   let i = i+1 in
@@ -815,6 +828,9 @@ and signature_item i ppf x =
       list i class_type_declaration ppf l;
   | Tsig_attribute a ->
       attribute i ppf "Tsig_attribute" a
+  | Tsig_pattern l ->
+      line i ppf "Tsig_pattern\n";
+      list i pattern_description ppf l
 
 and module_declaration i ppf md =
   line i ppf "%a\n" fmt_modname md.md_id;
@@ -931,6 +947,9 @@ and structure_item i ppf x =
       module_expr i ppf incl.incl_mod;
   | Tstr_attribute a ->
       attribute i ppf "Tstr_attribute" a
+  | Tstr_pattern l ->
+      line i ppf "Tstr_pattern\n";
+      list i pattern_binding ppf l
 
 and longident_x_with_constraint i ppf (li, _, wc) =
   line i ppf "%a\n" fmt_path li;
